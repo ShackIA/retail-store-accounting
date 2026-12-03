@@ -1,0 +1,3 @@
+package ru.university.equiprent.repository;
+import java.util.List; import java.time.LocalDateTime; import org.springframework.data.domain.Page; import org.springframework.data.domain.Pageable; import org.springframework.data.jpa.repository.JpaRepository; import ru.university.equiprent.model.Sale;
+public interface SaleRepository extends JpaRepository<Sale, Long> { List<Sale> findBySoldAtBetween(LocalDateTime from, LocalDateTime to); Page<Sale> findByStoreId(Long storeId, Pageable pageable); Page<Sale> findBySoldAtBetween(LocalDateTime from, LocalDateTime to, Pageable pageable); Page<Sale> findByStoreIdAndSoldAtBetween(Long storeId, LocalDateTime from, LocalDateTime to, Pageable pageable); }

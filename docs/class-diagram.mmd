@@ -1,0 +1,60 @@
+classDiagram
+    class User {
+      Long id
+      String username
+      String password
+      boolean enabled
+    }
+    class Role {
+      Long id
+      String title
+    }
+    class Permission {
+      Long id
+      String permission
+      String operation
+    }
+    class Product {
+      Long id
+      String title
+      BigDecimal price
+      int stockQuantity
+      LocalDate lastRestockedAt
+    }
+    class Category {
+      Long id
+      String name
+    }
+    class Supplier {
+      Long id
+      String name
+      String contactInfo
+    }
+    class Store {
+      Long id
+      String address
+    }
+    class StoreInventory {
+      Long id
+      int quantity
+    }
+    class Sale {
+      Long id
+      LocalDateTime soldAt
+      BigDecimal totalRevenue
+    }
+    class SaleItem {
+      Long id
+      int quantity
+      BigDecimal priceAtSaleTime
+    }
+    User "*" -- "*" Role : assigned
+    Role "*" -- "*" Permission : grants
+    Category "1" -- "*" Product : groups
+    Supplier "1" -- "*" Product : supplies
+    Product "1" -- "*" StoreInventory : stock
+    Store "1" -- "*" StoreInventory : stores
+    Store "1" -- "*" Sale : hosts
+    User "1" -- "*" Sale : cashier
+    Sale "1" -- "*" SaleItem : contains
+    Product "1" -- "*" SaleItem : sold as
