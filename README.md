@@ -18,18 +18,19 @@ REST API для сети магазинов одежды. Интерфейс п�
 Требуются JDK 17+ и PostgreSQL. Базу можно запустить через Docker Compose или использовать установленный PostgreSQL.
 
 ```bash
+export DB_PASSWORD='set-your-postgres-password'
 docker compose up -d postgres
 ./mvnw spring-boot:run
 ```
 
-В Windows используйте `mvnw.cmd spring-boot:run`. При первом запуске таблицы создаются через Hibernate (`ddl-auto: update`). SQL-файл [sql/schema.sql](sql/schema.sql) описывает структуру базы. Если используете существующую базу, один раз выполните [sql/migration_permission_unique_pair.sql](sql/migration_permission_unique_pair.sql), чтобы разрешить сочетания одного ресурса с разными операциями, например `API READ` и `API WRITE`.
+Перед запуском задайте пароль PostgreSQL в переменной `DB_PASSWORD`. Для Docker Compose она используется при создании базы; для уже установленного PostgreSQL задайте её перед запуском приложения. В Windows используйте `mvnw.cmd spring-boot:run`. При первом запуске таблицы создаются через Hibernate (`ddl-auto: update`). SQL-файл [sql/schema.sql](sql/schema.sql) описывает структуру базы. Если используете существующую базу, один раз выполните [sql/migration_permission_unique_pair.sql](sql/migration_permission_unique_pair.sql), чтобы разрешить сочетания одного ресурса с разными операциями, например `API READ` и `API WRITE`.
 
-Для подключения к существующей локальной базе задайте параметры перед запуском. Укажите свои имя базы, пользователя и пароль:
+По умолчанию приложение подключается к локальной базе `retail_store` под пользователем `postgres`. Если параметры отличаются, задайте их перед запуском:
 
 ```powershell
-$env:DB_URL = 'jdbc:postgresql://localhost:5432/имя_базы'
-$env:DB_USER = 'пользователь'
-$env:DB_PASSWORD = 'пароль'
+$env:DB_URL = 'jdbc:postgresql://localhost:5432/retail_store'
+$env:DB_USER = 'postgres'
+$env:DB_PASSWORD = 'укажите пароль PostgreSQL'
 .\mvnw.cmd spring-boot:run
 ```
 
@@ -37,7 +38,7 @@ $env:DB_PASSWORD = 'пароль'
 - OpenAPI JSON: http://localhost:8080/v3/api-docs
 - Проверка здоровья: http://localhost:8080/actuator/health
 
-При первом запуске создаётся пользователь `admin` с паролем `admin123`, роли `ADMIN`, несколько базовых разрешений и три магазина. Это учётная запись для локальной демонстрации; пароль задаётся через `DataInitializer` и должен быть заменён до реального развёртывания. В production задайте переменные `DB_URL`, `DB_USER`, `DB_PASSWORD`, `JWT_SECRET` (Base64-кодированный ключ достаточной длины), `PORT`, `COOKIE_SECURE=true`; включите HTTPS.
+При первом запуске создаётся пользователь `admin` с паролем `admin`, роль `ADMIN`, базовые разрешения и три магазина. Для локального запуска пароль можно изменить переменной `ADMIN_PASSWORD`. Перед реальным развёртыванием задайте свой пароль и переменные `DB_URL`, `DB_USER`, `DB_PASSWORD`, `JWT_SECRET` (Base64-кодированный ключ достаточной длины), `PORT`, `COOKIE_SECURE=true`; включите HTTPS. Если в базе осталась учётная запись со старым стандартным паролем `admin123`, приложение обновит его при запуске.
 
 ## Основные маршруты
 

@@ -6,6 +6,7 @@ import lombok.extern.slf4j.Slf4j;
 import org.springframework.boot.CommandLineRunner;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import ru.university.retail.model.*;
 import ru.university.retail.repository.*;
@@ -20,7 +21,8 @@ public class DataInitializer {
   private final StoreRepository stores;
 
   @Bean
-  CommandLineRunner seed(PasswordEncoder encoder) {
+  CommandLineRunner seed(
+      PasswordEncoder encoder, @Value("${app.admin.password:admin}") String adminPassword) {
     return args -> {
       Permission read =
           permissions.findAll().stream()
@@ -56,15 +58,20 @@ public class DataInitializer {
                   });
       admin.setPermissions(new HashSet<>(List.of(read, write)));
       roles.save(admin);
-      if (users.findByUsername("admin").isEmpty()) {
+      var existingAdmin = users.findByUsername("admin");
+      if (existingAdmin.isEmpty()) {
         User u = new User();
         u.setUsername("admin");
-        u.setPassword(encoder.encode("admin123"));
+        u.setPassword(encoder.encode(adminPassword));
         u.setEnabled(true);
         u.setRoles(new HashSet<>(List.of(admin)));
         users.save(u);
-        log.warn(
-            "Seeded development account admin/admin123. Change its password after first login.");
+        log.warn("Seeded development account 'admin'. Configure app.admin.password for deployments.");
+      } else if (encoder.matches("admin123", existingAdmin.get().getPassword())) {
+        User u = existingAdmin.get();
+        u.setPassword(encoder.encode(adminPassword));
+        users.save(u);
+        log.info("Updated the legacy seeded admin password using app.admin.password.");
       }
       if (stores.count() == 0)
         for (String address : List.of("Магазин 1", "Магазин 2", "Магазин 3")) {
