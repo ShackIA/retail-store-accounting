@@ -8,8 +8,11 @@ import java.util.*;
 import org.junit.jupiter.api.Test;
 import org.mockito.ArgumentCaptor;
 import org.springframework.security.crypto.password.PasswordEncoder;
+import ru.university.retail.dto.UserRequest;
+import ru.university.retail.dto.UserView;
 import ru.university.retail.model.*;
 import ru.university.retail.repository.*;
+import ru.university.retail.service.AccessManagementService;
 
 class UserControllerTest {
   @Test
@@ -17,7 +20,9 @@ class UserControllerTest {
     UserRepository users = mock(UserRepository.class);
     RoleRepository roles = mock(RoleRepository.class);
     PasswordEncoder encoder = mock(PasswordEncoder.class);
-    UserController controller = new UserController(users, roles, encoder);
+    UserController controller =
+        new UserController(
+            new AccessManagementService(mock(PermissionRepository.class), roles, users, encoder));
     User existing = new User();
     existing.setId(1L);
     existing.setUsername("admin");
@@ -30,20 +35,15 @@ class UserControllerTest {
     when(roles.findById(1L)).thenReturn(Optional.of(role));
     when(encoder.encode("plain")).thenReturn("encoded");
     when(users.save(any(User.class))).thenAnswer(call -> call.getArgument(0));
-    assertThat(controller.all())
-        .extracting(UserController.UserView::username)
-        .containsExactly("admin");
+    assertThat(controller.all()).extracting(UserView::username).containsExactly("admin");
     assertThat(controller.get(1L).username()).isEqualTo("admin");
-    UserController.UserRequest request =
-        new UserController.UserRequest("new-user", "plain", true, Set.of(1L));
+    UserRequest request = new UserRequest("new-user", "plain", true, Set.of(1L));
     assertThat(controller.create(request).roles()).contains(role);
     ArgumentCaptor<User> saved = ArgumentCaptor.forClass(User.class);
     verify(users).save(saved.capture());
     assertThat(saved.getValue().getPassword()).isEqualTo("encoded");
     assertThat(
-            controller
-                .update(1L, new UserController.UserRequest("renamed", "plain", true, Set.of(1L)))
-                .username())
+            controller.update(1L, new UserRequest("renamed", "plain", true, Set.of(1L))).username())
         .isEqualTo("renamed");
     controller.delete(1L);
     verify(users).delete(existing);

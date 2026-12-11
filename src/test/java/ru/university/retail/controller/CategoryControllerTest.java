@@ -8,12 +8,18 @@ import java.util.*;
 import org.junit.jupiter.api.Test;
 import ru.university.retail.model.Category;
 import ru.university.retail.repository.CategoryRepository;
+import ru.university.retail.repository.StoreRepository;
+import ru.university.retail.repository.SupplierRepository;
+import ru.university.retail.service.ReferenceDataService;
 
 class CategoryControllerTest {
   @Test
   void supportsListGetCreateUpdateAndDelete() {
     CategoryRepository repo = mock(CategoryRepository.class);
-    CategoryController controller = new CategoryController(repo);
+    CategoryController controller =
+        new CategoryController(
+            new ReferenceDataService(
+                repo, mock(SupplierRepository.class), mock(StoreRepository.class)));
     Category existing = new Category();
     existing.setId(1L);
     existing.setName("Electronics");

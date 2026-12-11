@@ -7,13 +7,19 @@ import static org.mockito.Mockito.*;
 import java.util.*;
 import org.junit.jupiter.api.Test;
 import ru.university.retail.model.Store;
+import ru.university.retail.repository.CategoryRepository;
 import ru.university.retail.repository.StoreRepository;
+import ru.university.retail.repository.SupplierRepository;
+import ru.university.retail.service.ReferenceDataService;
 
 class StoreControllerTest {
   @Test
   void supportsListGetCreateUpdateAndDelete() {
     StoreRepository repo = mock(StoreRepository.class);
-    StoreController controller = new StoreController(repo);
+    StoreController controller =
+        new StoreController(
+            new ReferenceDataService(
+                mock(CategoryRepository.class), mock(SupplierRepository.class), repo));
     Store existing = new Store();
     existing.setId(1L);
     existing.setAddress("Store 1");

@@ -7,9 +7,8 @@ import java.util.*;
 import lombok.RequiredArgsConstructor;
 import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.*;
-import ru.university.retail.exception.NotFoundException;
 import ru.university.retail.model.Permission;
-import ru.university.retail.repository.PermissionRepository;
+import ru.university.retail.service.AccessManagementService;
 
 @RestController
 @RequestMapping("/api/permissions")
@@ -17,38 +16,35 @@ import ru.university.retail.repository.PermissionRepository;
 @PreAuthorize("hasRole('ADMIN')")
 @Tag(name = "Разрешения")
 public class PermissionController {
-  private final PermissionRepository repo;
+  private final AccessManagementService service;
 
   @Operation(summary = "Список разрешений")
   @GetMapping
   public List<Permission> all() {
-    return repo.findAll();
+    return service.permissions();
   }
 
   @Operation(summary = "Разрешение по ID")
   @GetMapping("/{id}")
   public Permission get(@PathVariable Long id) {
-    return repo.findById(id).orElseThrow(() -> new NotFoundException("Permission not found"));
+    return service.permission(id);
   }
 
   @Operation(summary = "Создать разрешение")
   @PostMapping
   public Permission create(@Valid @RequestBody Permission p) {
-    p.setId(null);
-    return repo.save(p);
+    return service.createPermission(p);
   }
 
   @Operation(summary = "Изменить разрешение")
   @PutMapping("/{id}")
   public Permission update(@PathVariable Long id, @Valid @RequestBody Permission p) {
-    get(id);
-    p.setId(id);
-    return repo.save(p);
+    return service.updatePermission(id, p);
   }
 
   @Operation(summary = "Удалить разрешение")
   @DeleteMapping("/{id}")
   public void delete(@PathVariable Long id) {
-    repo.delete(get(id));
+    service.deletePermission(id);
   }
 }

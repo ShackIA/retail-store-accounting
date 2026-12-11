@@ -12,6 +12,7 @@ import org.springframework.test.util.ReflectionTestUtils;
 import ru.university.retail.dto.SaleRequest;
 import ru.university.retail.model.*;
 import ru.university.retail.repository.*;
+import ru.university.retail.service.SaleService;
 import ru.university.retail.service.StockAlertService;
 
 class SaleControllerTest {
@@ -23,8 +24,9 @@ class SaleControllerTest {
     StoreRepository stores = mock(StoreRepository.class);
     UserRepository users = mock(UserRepository.class);
     StockAlertService alerts = mock(StockAlertService.class);
-    SaleController controller = new SaleController(sales, stock, products, stores, users, alerts);
-    ReflectionTestUtils.setField(controller, "threshold", 5);
+    SaleService service = new SaleService(sales, stock, products, stores, users, alerts);
+    SaleController controller = new SaleController(service);
+    ReflectionTestUtils.setField(service, "threshold", 5);
     Store store = new Store();
     store.setId(1L);
     User cashier = new User();
@@ -60,18 +62,25 @@ class SaleControllerTest {
     assertThat(controller.list(1L, LocalDate.now(), LocalDate.now(), 0, 20, "soldAt,desc"))
         .isSameAs(expected);
     assertThat(controller.get(4L)).isSameAs(saved);
+    when(stock.lockStock(1L, 7L)).thenReturn(Optional.of(row));
+    Sale updated = controller.update(4L, new SaleRequest(1L, List.of(new SaleRequest.Line(7L, 3))));
+    assertThat(updated.getItems()).hasSize(1);
+    assertThat(updated.getItems().get(0).getQuantity()).isEqualTo(3);
+    controller.delete(4L);
+    assertThat(row.getQuantity()).isEqualTo(9);
   }
 
   @Test
   void rejectsInvalidDateRange() {
     SaleController controller =
         new SaleController(
-            mock(SaleRepository.class),
-            mock(InventoryRepository.class),
-            mock(ProductRepository.class),
-            mock(StoreRepository.class),
-            mock(UserRepository.class),
-            mock(StockAlertService.class));
+            new SaleService(
+                mock(SaleRepository.class),
+                mock(InventoryRepository.class),
+                mock(ProductRepository.class),
+                mock(StoreRepository.class),
+                mock(UserRepository.class),
+                mock(StockAlertService.class)));
     assertThatThrownBy(
             () ->
                 controller.list(

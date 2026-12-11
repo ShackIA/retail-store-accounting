@@ -8,6 +8,7 @@ import java.util.*;
 import org.junit.jupiter.api.Test;
 import ru.university.retail.model.Product;
 import ru.university.retail.repository.*;
+import ru.university.retail.service.AnalyticsService;
 
 class AnalyticsControllerTest {
   @Test
@@ -15,7 +16,8 @@ class AnalyticsControllerTest {
     SaleItemRepository items = mock(SaleItemRepository.class);
     ProductRepository products = mock(ProductRepository.class);
     InventoryRepository inventory = mock(InventoryRepository.class);
-    AnalyticsController controller = new AnalyticsController(items, products, inventory, items);
+    AnalyticsController controller =
+        new AnalyticsController(new AnalyticsService(items, products, inventory));
     when(items.top(any(), any()))
         .thenReturn(List.<Object[]>of(new Object[] {7L, "Shirt", 2L, 3980L}));
     assertThat(controller.top("week"))
@@ -45,10 +47,10 @@ class AnalyticsControllerTest {
   void rejectsUnsupportedPeriodsAndInvalidDateRanges() {
     AnalyticsController controller =
         new AnalyticsController(
-            mock(SaleItemRepository.class),
-            mock(ProductRepository.class),
-            mock(InventoryRepository.class),
-            mock(SaleItemRepository.class));
+            new AnalyticsService(
+                mock(SaleItemRepository.class),
+                mock(ProductRepository.class),
+                mock(InventoryRepository.class)));
     assertThatThrownBy(() -> controller.top("quarter"))
         .isInstanceOf(IllegalArgumentException.class);
     assertThatThrownBy(() -> controller.abc(LocalDate.now(), LocalDate.now().minusDays(1)))

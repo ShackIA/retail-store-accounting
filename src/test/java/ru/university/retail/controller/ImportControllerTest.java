@@ -8,6 +8,7 @@ import org.junit.jupiter.api.Test;
 import org.springframework.mock.web.MockMultipartFile;
 import ru.university.retail.model.*;
 import ru.university.retail.repository.*;
+import ru.university.retail.service.SupplierPriceImportService;
 
 class ImportControllerTest {
   @Test
@@ -15,7 +16,8 @@ class ImportControllerTest {
     ProductRepository products = mock(ProductRepository.class);
     CategoryRepository categories = mock(CategoryRepository.class);
     SupplierRepository suppliers = mock(SupplierRepository.class);
-    ImportController controller = new ImportController(products, categories, suppliers);
+    ImportController controller =
+        new ImportController(new SupplierPriceImportService(products, categories, suppliers));
     Category category = new Category();
     category.setName("Clothes");
     Supplier supplier = new Supplier();

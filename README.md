@@ -15,14 +15,23 @@ REST API для сети магазинов одежды. Интерфейс п�
 
 ## Запуск
 
-Требуются JDK 17+ и Docker с Docker Compose.
+Требуются JDK 17+ и PostgreSQL. Базу можно запустить через Docker Compose или использовать установленный PostgreSQL.
 
 ```bash
 docker compose up -d postgres
 ./mvnw spring-boot:run
 ```
 
-В Windows используйте `mvnw.cmd spring-boot:run`. При первом запуске БД создаётся через Hibernate (`ddl-auto: update`). SQL-файл [sql/schema.sql](sql/schema.sql) описывает основные таблицы для развёртывания/проверки структуры.
+В Windows используйте `mvnw.cmd spring-boot:run`. При первом запуске таблицы создаются через Hibernate (`ddl-auto: update`). SQL-файл [sql/schema.sql](sql/schema.sql) описывает структуру базы. Если используете существующую базу, один раз выполните [sql/migration_permission_unique_pair.sql](sql/migration_permission_unique_pair.sql), чтобы разрешить сочетания одного ресурса с разными операциями, например `API READ` и `API WRITE`.
+
+Для подключения к существующей локальной базе задайте параметры перед запуском. Укажите свои имя базы, пользователя и пароль:
+
+```powershell
+$env:DB_URL = 'jdbc:postgresql://localhost:5432/имя_базы'
+$env:DB_USER = 'пользователь'
+$env:DB_PASSWORD = 'пароль'
+.\mvnw.cmd spring-boot:run
+```
 
 - Swagger UI: http://localhost:8080/swagger-ui/index.html
 - OpenAPI JSON: http://localhost:8080/v3/api-docs
@@ -37,9 +46,10 @@ docker compose up -d postgres
 | `POST /api/auth/login`, `/refresh`, `/logout`, `GET /api/auth/me` | Вход, обновление cookie, выход, текущий пользователь |
 | `/api/products` | CRUD каталога; параметры `category`, `supplier`, `search`, `lowStock` |
 | `/api/categories`, `/api/suppliers`, `/api/stores` | CRUD справочников |
-| `GET /api/inventory?storeId=&productId=` | Просмотр остатков; `PUT /api/inventory` устанавливает остаток для магазина и товара |
+| `GET /api/inventory?storeId=&productId=` | Просмотр остатков; `PUT /api/inventory` устанавливает остаток; `DELETE /api/inventory/{storeId}/{productId}` удаляет запись остатка |
 | `GET /api/inventory/alerts` | SSE события низкого остатка |
-| `POST /api/sales`, `GET /api/sales?storeId=&from=&to=&page=&size=` | Продажа и история |
+| `POST /api/sales`, `GET /api/sales?storeId=&from=&to=&page=&size=` | Регистрация продажи и история |
+| `PUT /api/sales/{id}`, `DELETE /api/sales/{id}` | Изменение состава продажи или её удаление с возвратом количества на остаток; строки товара изменяются внутри продажи |
 | `GET /api/analytics/top-products?period=month` | Топ-10 (`week`, `month`, `year`, `all`) |
 | `GET /api/analytics/abc?from=&to=` | ABC по доле накопленной выручки (A до 80%, B до 95%, C — остаток) |
 | `GET /api/analytics/stockout/{productId}?days=30` | Прогноз исчерпания по средним продажам за N дней |

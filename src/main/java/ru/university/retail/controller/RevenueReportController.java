@@ -10,18 +10,17 @@ import org.apache.poi.ss.usermodel.*;
 import org.apache.poi.ss.util.CellRangeAddress;
 import org.apache.poi.xssf.usermodel.XSSFColor;
 import org.apache.poi.xssf.usermodel.XSSFWorkbook;
-import org.springframework.data.domain.Pageable;
 import org.springframework.format.annotation.DateTimeFormat;
 import org.springframework.http.*;
 import org.springframework.web.bind.annotation.*;
-import ru.university.retail.repository.SaleRepository;
+import ru.university.retail.service.RevenueReportService;
 
 @RestController
 @RequestMapping("/api/reports/revenue")
 @RequiredArgsConstructor
 @Tag(name = "Отчёты по выручке")
 public class RevenueReportController {
-  private final SaleRepository sales;
+  private final RevenueReportService service;
 
   @Operation(summary = "Отчёт о выручке за период")
   @GetMapping
@@ -29,28 +28,7 @@ public class RevenueReportController {
       @RequestParam @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate from,
       @RequestParam @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate to,
       @RequestParam(required = false) Long storeId) {
-    if (from.isAfter(to)) throw new IllegalArgumentException("from must be on or before to");
-    return sales
-        .search(storeId, from.atStartOfDay(), to.plusDays(1).atStartOfDay(), Pageable.unpaged())
-        .getContent()
-        .stream()
-        .map(
-            s -> {
-              long sum =
-                  s.getItems().stream()
-                      .mapToLong(i -> (long) i.getQuantity() * i.getPriceAtSaleTime())
-                      .sum();
-              return Map.<String, Object>of(
-                  "saleId",
-                  s.getId(),
-                  "storeId",
-                  s.getStore().getId(),
-                  "soldAt",
-                  s.getSoldAt(),
-                  "revenue",
-                  sum);
-            })
-        .toList();
+    return service.revenue(from, to, storeId);
   }
 
   @Operation(summary = "Скачать Excel-отчёт с тепловой картой")
@@ -79,11 +57,7 @@ public class RevenueReportController {
         row.createCell(3).setCellValue(((Number) item.get("revenue")).doubleValue());
       }
       for (int c = 0; c < headers.length; c++) sheet.autoSizeColumn(c);
-      var raw =
-          sales
-              .search(
-                  storeId, from.atStartOfDay(), to.plusDays(1).atStartOfDay(), Pageable.unpaged())
-              .getContent();
+      var raw = service.salesForPeriod(from, to, storeId);
       Map<String, double[]> matrix = new TreeMap<>();
       for (var sale : raw)
         for (var line : sale.getItems())

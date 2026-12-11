@@ -6,15 +6,21 @@ import static org.mockito.Mockito.*;
 
 import java.util.*;
 import org.junit.jupiter.api.Test;
+import org.springframework.security.crypto.password.PasswordEncoder;
+import ru.university.retail.dto.RoleRequest;
 import ru.university.retail.model.*;
 import ru.university.retail.repository.*;
+import ru.university.retail.service.AccessManagementService;
 
 class RoleControllerTest {
   @Test
   void supportsCrudAndPermissionAssignment() {
     RoleRepository roles = mock(RoleRepository.class);
     PermissionRepository permissions = mock(PermissionRepository.class);
-    RoleController controller = new RoleController(roles, permissions);
+    RoleController controller =
+        new RoleController(
+            new AccessManagementService(
+                permissions, roles, mock(UserRepository.class), mock(PasswordEncoder.class)));
     Role existing = new Role();
     existing.setId(1L);
     existing.setTitle("USER");
@@ -28,10 +34,9 @@ class RoleControllerTest {
     when(roles.save(any(Role.class))).thenAnswer(call -> call.getArgument(0));
     assertThat(controller.all()).containsExactly(existing);
     assertThat(controller.get(1L)).isSameAs(existing);
-    Role created = controller.create(new RoleController.RoleRequest("TEST", Set.of(1L)));
+    Role created = controller.create(new RoleRequest("TEST", Set.of(1L)));
     assertThat(created.getPermissions()).contains(read);
-    assertThat(
-            controller.update(1L, new RoleController.RoleRequest("UPDATED", Set.of(1L))).getTitle())
+    assertThat(controller.update(1L, new RoleRequest("UPDATED", Set.of(1L))).getTitle())
         .isEqualTo("UPDATED");
     controller.delete(1L);
     verify(roles).delete(existing);

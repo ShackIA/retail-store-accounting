@@ -6,14 +6,24 @@ import static org.mockito.Mockito.*;
 
 import java.util.*;
 import org.junit.jupiter.api.Test;
+import org.springframework.security.crypto.password.PasswordEncoder;
 import ru.university.retail.model.Permission;
 import ru.university.retail.repository.PermissionRepository;
+import ru.university.retail.repository.RoleRepository;
+import ru.university.retail.repository.UserRepository;
+import ru.university.retail.service.AccessManagementService;
 
 class PermissionControllerTest {
   @Test
   void supportsListGetCreateUpdateAndDelete() {
     PermissionRepository repo = mock(PermissionRepository.class);
-    PermissionController controller = new PermissionController(repo);
+    PermissionController controller =
+        new PermissionController(
+            new AccessManagementService(
+                repo,
+                mock(RoleRepository.class),
+                mock(UserRepository.class),
+                mock(PasswordEncoder.class)));
     Permission existing = new Permission();
     existing.setId(1L);
     existing.setPermission("products");

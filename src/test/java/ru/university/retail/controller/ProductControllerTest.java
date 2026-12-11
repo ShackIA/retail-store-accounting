@@ -15,6 +15,7 @@ import ru.university.retail.repository.CategoryRepository;
 import ru.university.retail.repository.InventoryRepository;
 import ru.university.retail.repository.ProductRepository;
 import ru.university.retail.repository.SupplierRepository;
+import ru.university.retail.service.ProductService;
 
 class ProductControllerTest {
   @Test
@@ -23,9 +24,9 @@ class ProductControllerTest {
     InventoryRepository inventory = mock(InventoryRepository.class);
     CategoryRepository categories = mock(CategoryRepository.class);
     SupplierRepository suppliers = mock(SupplierRepository.class);
-    ProductController controller =
-        new ProductController(products, inventory, categories, suppliers);
-    ReflectionTestUtils.setField(controller, "threshold", 5);
+    ProductService service = new ProductService(products, inventory, categories, suppliers);
+    ProductController controller = new ProductController(service);
+    ReflectionTestUtils.setField(service, "threshold", 5);
 
     Category category = new Category();
     category.setId(3L);

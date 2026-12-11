@@ -6,48 +6,43 @@ import jakarta.validation.Valid;
 import java.util.*;
 import lombok.RequiredArgsConstructor;
 import org.springframework.web.bind.annotation.*;
-import ru.university.retail.exception.NotFoundException;
 import ru.university.retail.model.Category;
-import ru.university.retail.repository.CategoryRepository;
+import ru.university.retail.service.ReferenceDataService;
 
 @RestController
 @RequestMapping("/api/categories")
 @RequiredArgsConstructor
 @Tag(name = "Категории")
 public class CategoryController {
-  private final CategoryRepository repo;
+  private final ReferenceDataService service;
 
   @Operation(summary = "Список категорий")
   @GetMapping
   public List<Category> all() {
-    return repo.findAll();
+    return service.categories();
   }
 
   @Operation(summary = "Категория по ID")
   @GetMapping("/{id}")
   public Category get(@PathVariable Long id) {
-    return repo.findById(id)
-        .orElseThrow(() -> new NotFoundException("Category " + id + " not found"));
+    return service.category(id);
   }
 
   @Operation(summary = "Создать категорию")
   @PostMapping
   public Category create(@Valid @RequestBody Category x) {
-    x.setId(null);
-    return repo.save(x);
+    return service.createCategory(x);
   }
 
   @Operation(summary = "Изменить категорию")
   @PutMapping("/{id}")
   public Category update(@PathVariable Long id, @Valid @RequestBody Category x) {
-    x.setId(id);
-    get(id);
-    return repo.save(x);
+    return service.updateCategory(id, x);
   }
 
   @Operation(summary = "Удалить категорию")
   @DeleteMapping("/{id}")
   public void delete(@PathVariable Long id) {
-    repo.delete(get(id));
+    service.deleteCategory(id);
   }
 }

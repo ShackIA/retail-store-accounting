@@ -11,12 +11,14 @@ import org.junit.jupiter.api.Test;
 import org.springframework.data.domain.*;
 import ru.university.retail.model.*;
 import ru.university.retail.repository.SaleRepository;
+import ru.university.retail.service.RevenueReportService;
 
 class RevenueReportControllerTest {
   @Test
   void returnsRevenueAndExcelWorkbook() throws Exception {
     SaleRepository repository = mock(SaleRepository.class);
-    RevenueReportController controller = new RevenueReportController(repository);
+    RevenueReportController controller =
+        new RevenueReportController(new RevenueReportService(repository));
     Store store = new Store();
     store.setId(1L);
     Category category = new Category();

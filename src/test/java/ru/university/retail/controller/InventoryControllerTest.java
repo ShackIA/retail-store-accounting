@@ -10,6 +10,7 @@ import org.springframework.web.servlet.mvc.method.annotation.SseEmitter;
 import ru.university.retail.dto.StockRequest;
 import ru.university.retail.model.*;
 import ru.university.retail.repository.*;
+import ru.university.retail.service.InventoryService;
 import ru.university.retail.service.StockAlertService;
 
 class InventoryControllerTest {
@@ -19,8 +20,9 @@ class InventoryControllerTest {
     ProductRepository products = mock(ProductRepository.class);
     StoreRepository stores = mock(StoreRepository.class);
     StockAlertService alerts = mock(StockAlertService.class);
-    InventoryController controller = new InventoryController(inventory, products, stores, alerts);
-    ReflectionTestUtils.setField(controller, "threshold", 5);
+    InventoryService service = new InventoryService(inventory, products, stores, alerts);
+    InventoryController controller = new InventoryController(service);
+    ReflectionTestUtils.setField(service, "threshold", 5);
     Product product = new Product();
     product.setId(7L);
     product.setTitle("T-shirt");
@@ -48,5 +50,7 @@ class InventoryControllerTest {
     verify(products).save(product);
     verify(alerts).low(7L, "T-shirt", 1L, 4, 5);
     assertThat(controller.alerts()).isInstanceOf(SseEmitter.class);
+    controller.delete(1L, 7L);
+    verify(inventory).delete(row);
   }
 }
