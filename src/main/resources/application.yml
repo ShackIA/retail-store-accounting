@@ -1,0 +1,33 @@
+spring:
+  application:
+    name: retail-accounting
+  datasource:
+    url: ${DB_URL:jdbc:postgresql://localhost:5432/retail}
+    username: ${DB_USER:retail}
+    password: ${DB_PASSWORD:retail}
+  jpa:
+    hibernate:
+      ddl-auto: update
+    open-in-view: false
+    properties:
+      hibernate:
+        format_sql: true
+  servlet:
+    multipart:
+      max-file-size: 5MB
+      max-request-size: 5MB
+server:
+  port: ${PORT:8080}
+app:
+  jwt:
+    secret: ${JWT_SECRET:VGhpc0lzQVNlY3VyZURldmVsb3BtZW50U2VjcmV0S2V5Rm9ySFM1MTJTaG91bGRCZUF0TGVhc3Q2NEJ5dGVz}
+    access-minutes: 15
+    refresh-days: 30
+  stock:
+    low-threshold: 5
+  cookie-secure: ${COOKIE_SECURE:false}
+logging:
+  level:
+    root: INFO
+    ru.university.retail: DEBUG
+    org.springframework.web: INFO
